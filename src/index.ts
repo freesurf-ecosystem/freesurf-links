@@ -11,6 +11,7 @@ const STATIC_MIME: Record<string, string> = {
   ".css": "text/css",
   ".js": "application/javascript",
   ".xml": "application/xml",
+  ".txt": "text/plain;charset=utf-8",
 };
 
 // Sitemap for the apex freesurf.tools hub site (served by this worker).
@@ -49,9 +50,11 @@ function serveDashboardAsset(request: Request): Response {
 
   const asset = DASHBOARD[assetPath];
   if (!asset) {
-    return new Response(DASHBOARD["index.html"]?.content || "Not found", {
-      status: 200,
-      headers: { "Content-Type": "text/html;charset=utf-8", "Cache-Control": "no-cache" },
+    // A missing file (e.g. /privacy.html) is a real 404, not the SPA shell -
+    // returning index.html with 200 makes search engines see duplicate homepages.
+    return new Response("Not found", {
+      status: 404,
+      headers: { "Content-Type": "text/plain;charset=utf-8", "X-Robots-Tag": "noindex" },
     });
   }
 

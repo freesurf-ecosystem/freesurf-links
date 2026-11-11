@@ -10,6 +10,7 @@ const MIME = {
   ".css": "text/css",
   ".js": "application/javascript",
   ".xml": "application/xml",
+  ".txt": "text/plain;charset=utf-8",
 };
 
 function walkDir(dir, base) {
