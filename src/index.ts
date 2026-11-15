@@ -14,31 +14,6 @@ const STATIC_MIME: Record<string, string> = {
   ".txt": "text/plain;charset=utf-8",
 };
 
-// Sitemap for the apex freesurf.tools hub site (served by this worker).
-const HUB_SITEMAP = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://freesurf.tools/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://freesurf.tools/privacy</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-  </url>
-  <url>
-    <loc>https://freesurf.tools/terms</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-  </url>
-  <url>
-    <loc>https://freesurf.tools/support</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-</urlset>`;
-
 function serveDashboardAsset(request: Request): Response {
   const url = new URL(request.url);
   let assetPath = url.pathname.replace(/^\//, "");
@@ -83,17 +58,17 @@ export default {
       return handleApi(request, env, path);
     }
 
+    // --- Legal pages: one shared set for all FreeSurf products, served by
+    // freesurf-hire at the apex domain. Redirect old Links URLs (including the
+    // former /pages/*.html paths) there.
+    const legalMatch = path.match(/^\/(?:pages\/)?(privacy|terms|eula)(?:\.html)?\/?$/);
+    if (legalMatch) {
+      return Response.redirect(`https://freesurf.tools/${legalMatch[1]}`, 301);
+    }
+
     // --- links.freesurf.tools: Dashboard SPA ---
     if (isLinks) {
       return serveDashboardAsset(request);
-    }
-
-    // --- Apex freesurf.tools: sitemap ---
-    if (path === "/sitemap.xml") {
-      return new Response(HUB_SITEMAP, {
-        status: 200,
-        headers: { "Content-Type": "application/xml", "Cache-Control": "public, max-age=3600" },
-      });
     }
 
     // --- Health check ---
@@ -107,13 +82,6 @@ export default {
         status: 200,
         headers: { "Content-Type": "text/plain", "Cache-Control": "public, max-age=86400" },
       });
-    }
-
-    // --- Legal pages: one shared set for all FreeSurf products, served by
-    // freesurf-hire at the apex domain. Redirect old Links URLs there.
-    const legalMatch = path.match(/^\/(privacy|terms|eula)(\.html)?$/);
-    if (legalMatch) {
-      return Response.redirect(`https://freesurf.tools/${legalMatch[1]}`, 301);
     }
 
     // --- Static pages ---
