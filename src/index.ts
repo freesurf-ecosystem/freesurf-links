@@ -109,25 +109,14 @@ export default {
       });
     }
 
-    // --- Static legal pages ---
-    if (path === "/privacy" || path === "/privacy.html") {
-      const asset = DASHBOARD["pages/privacy.html"];
-      if (asset) {
-        return new Response(asset.content, {
-          status: 200,
-          headers: { "Content-Type": "text/html;charset=utf-8" },
-        });
-      }
+    // --- Legal pages: one shared set for all FreeSurf products, served by
+    // freesurf-hire at the apex domain. Redirect old Links URLs there.
+    const legalMatch = path.match(/^\/(privacy|terms|eula)(\.html)?$/);
+    if (legalMatch) {
+      return Response.redirect(`https://freesurf.tools/${legalMatch[1]}`, 301);
     }
-    if (path === "/terms" || path === "/terms.html") {
-      const asset = DASHBOARD["pages/terms.html"];
-      if (asset) {
-        return new Response(asset.content, {
-          status: 200,
-          headers: { "Content-Type": "text/html;charset=utf-8" },
-        });
-      }
-    }
+
+    // --- Static pages ---
     if (path === "/support" || path === "/support.html") {
       const asset = DASHBOARD["pages/support.html"];
       if (asset) {
@@ -137,16 +126,6 @@ export default {
         });
       }
     }
-    if (path === "/eula" || path === "/eula.html") {
-      const asset = DASHBOARD["pages/eula.html"];
-      if (asset) {
-        return new Response(asset.content, {
-          status: 200,
-          headers: { "Content-Type": "text/html;charset=utf-8" },
-        });
-      }
-    }
-
     // --- Avatar image ---
     const avatarMatch = path.match(/^\/avatar\/([a-z0-9._-]{3,30})$/);
     if (avatarMatch) {
