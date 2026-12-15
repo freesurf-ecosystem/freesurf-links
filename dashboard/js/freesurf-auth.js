@@ -114,7 +114,8 @@ export async function oauthSignIn(provider) {
   const supabase = await getSupabase();
   const { error } = await supabase.auth.signInWithOAuth({
     provider,
-    options: { redirectTo: window.location.origin },
+    // On free.surf the dashboard is under /links/, not the root.
+    options: { redirectTo: window.location.origin + (/(^|\.)free\.surf$/.test(window.location.hostname) ? "/links" : "") },
   });
   if (error) throw error;
   // Supabase redirects to the provider; on return, detectSessionInUrl restores the

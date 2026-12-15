@@ -6,7 +6,12 @@ workers_dev = true
 # Custom domains
 routes = [
   { pattern = "links.freesurf.tools/*", zone_name = "freesurf.tools" },
-  { pattern = "freesurf.tools/@*", zone_name = "freesurf.tools" }
+  { pattern = "freesurf.tools/@*", zone_name = "freesurf.tools" },
+  # free.surf: dashboard under /links/, profiles at /@name (see handleNewDomain)
+  # "links*" so free.surf/links?utm=... matches too (a route without a
+  # wildcard only matches the bare URL). Other /links... paths get a 404.
+  { pattern = "free.surf/links*", zone_name = "free.surf" },
+  { pattern = "free.surf/@*", zone_name = "free.surf" }
 ]
 
 # R2 bucket for avatar images only

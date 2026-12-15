@@ -1,7 +1,12 @@
 // --- Config ---
+// On free.surf the dashboard lives under /links/ and profiles at free.surf/@name;
+// on links.freesurf.tools it lives at the root and profiles at freesurf.tools/@name.
+const ON_FREE_SURF = /(^|\.)free\.surf$/.test(location.hostname);
+const BASE = ON_FREE_SURF ? "/links" : "";
+const PROFILE_HOST = ON_FREE_SURF ? "free.surf" : "freesurf.tools";
 const API_BASE = location.hostname === "localhost" || location.hostname === "127.0.0.1"
   ? "http://127.0.0.1:8787"
-  : location.origin;
+  : location.origin + BASE;
 
 const PUBLIC_BASE = API_BASE.replace("http://127.0.0.1:8787", "http://127.0.0.1:8787");
 
@@ -26,15 +31,16 @@ let isSaving = false;
 function navigate(view, pushState = true) {
   currentView = view;
   if (pushState) {
-    const paths = { landing: "/", editor: "/editor" };
-    history.pushState(null, "", paths[view] || "/");
+    const home = BASE || "/";
+    const paths = { landing: home, editor: BASE + "/editor" };
+    history.pushState(null, "", paths[view] || home);
   }
   render();
 }
 
 window.addEventListener("popstate", () => {
   const path = location.pathname;
-  if (path === "/editor") navigate("editor", false);
+  if (path === BASE + "/editor") navigate("editor", false);
   else navigate("landing", false);
 });
 
@@ -324,8 +330,8 @@ let usernameAvailable = false;
 function renderEditor() {
   const isNewUser = !currentUser;
   const profile = currentUser || { displayName: "", bio: "", avatarUrl: "", theme: "minimal-dark", links: [] };
-  const publicUrl = currentUser?.username ? `https://freesurf.tools/@${currentUser.username}` : null;
-  const displayUrl = currentUser?.username ? `freesurf.tools/@${currentUser.username}` : null;
+  const publicUrl = currentUser?.username ? `https://${PROFILE_HOST}/@${currentUser.username}` : null;
+  const displayUrl = currentUser?.username ? `${PROFILE_HOST}/@${currentUser.username}` : null;
 
   const PLATFORM_LABELS = { twitter: "Twitter / X", instagram: "Instagram", youtube: "YouTube", tiktok: "TikTok", github: "GitHub", linkedin: "LinkedIn" };
 
@@ -388,7 +394,7 @@ function renderEditor() {
         <div class="form-group" style="margin-top:1rem;">
           <label class="form-label">Your URL / handle</label>
           <div class="claim-form" style="margin-bottom:0;">
-            <div class="claim-prefix">freesurf.tools/@</div>
+            <div class="claim-prefix">${PROFILE_HOST}/@</div>
             <input type="text" class="form-input" id="edit-username" value="${escapeAttr(profile.username)}" maxlength="30" style="border-radius:0 var(--radius) var(--radius) 0;">
           </div>
           <p id="username-status" style="font-size:0.8rem; margin-top:0.35rem; min-height:1.2em;">&nbsp;</p>
@@ -402,7 +408,7 @@ function renderEditor() {
         <div class="form-group">
           <label class="form-label">Choose your URL</label>
           <div class="claim-form" style="margin-bottom:0;">
-            <div class="claim-prefix">freesurf.tools/@</div>
+            <div class="claim-prefix">${PROFILE_HOST}/@</div>
             <input type="text" class="form-input" id="edit-username" placeholder="yourname" maxlength="30" style="border-radius:0 var(--radius) var(--radius) 0;">
           </div>
           <p id="username-status" style="font-size:0.8rem; margin-top:0.35rem; min-height:1.2em;">&nbsp;</p>
@@ -532,7 +538,7 @@ function bindEditor() {
   const copyBtn = document.getElementById("copy-url");
   if (copyBtn) {
     copyBtn.addEventListener("click", () => {
-      const url = `https://freesurf.tools/@${currentUser.username}`;
+      const url = `https://${PROFILE_HOST}/@${currentUser.username}`;
       navigator.clipboard.writeText(url).then(() => {
         copyBtn.textContent = "Copied!";
         setTimeout(() => { copyBtn.textContent = "Copy"; }, 2000);
@@ -793,7 +799,7 @@ async function checkUsername(username, statusEl) {
     if (!input || input.value !== username) return;
 
     if (res.available) {
-      statusEl.textContent = "\u2713 freesurf.tools/@" + username + " is available!";
+      statusEl.textContent = "\u2713 " + PROFILE_HOST + "/@" + username + " is available!";
       statusEl.style.color = "var(--success)";
       usernameAvailable = true;
     } else {
@@ -1004,7 +1010,7 @@ function escapeAttr(str) {
     }
   }
 
-  if (path === "/editor" && !currentUser && !sessionToken) navigate("landing", false);
-  else if (path === "/editor") navigate("editor", false);
+  if (path === BASE + "/editor" && !currentUser && !sessionToken) navigate("landing", false);
+  else if (path === BASE + "/editor") navigate("editor", false);
   else navigate("landing", false);
 })();

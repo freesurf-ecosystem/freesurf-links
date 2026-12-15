@@ -1,6 +1,6 @@
 import { getProfile, putProfile, profileExists, getUsernameByUserId, type Env } from "./storage";
 import { ProfileSchema, RESERVED_SLUGS } from "./schema";
-import { renderProfilePage } from "./render";
+import { renderProfilePage, type ProfilePageSite } from "./render";
 import { validateSupabaseJWT } from "./auth";
 import { HUB_HTML } from "./hub";
 import { FREESURF } from "./freesurf.config";
@@ -14,9 +14,30 @@ const STATIC_MIME: Record<string, string> = {
   ".txt": "text/plain;charset=utf-8",
 };
 
-function serveDashboardAsset(request: Request): Response {
-  const url = new URL(request.url);
-  let assetPath = url.pathname.replace(/^\//, "");
+// free.surf: the dashboard's home is /links (no trailing slash, like every other
+// free.surf page), its other files under /links/, and profiles at /@name.
+// Routes on the free.surf zone: free.surf/links*, free.surf/@*.
+const NEW_HOST = "free.surf";
+const NEW_ORIGIN = `https://${NEW_HOST}`;
+const LINKS_PREFIX = "/links";
+const NEW_SITE: Omit<ProfilePageSite, "canonical"> = {
+  origin: NEW_ORIGIN,
+  assetBase: LINKS_PREFIX,
+  linksHome: `${NEW_ORIGIN}${LINKS_PREFIX}`,
+  siteHome: NEW_ORIGIN,
+};
+
+// The dashboard's HTML links to /css and /js at the root, and its canonical
+// names the old address. Under /links/ both need the prefix / new address.
+function moveHtmlToLinksFolder(html: string): string {
+  return html
+    .replace(/(href|src)="\/(?!\/)/g, `$1="${LINKS_PREFIX}/`)
+    .replace(/https:\/\/links\.freesurf\.tools\/"/g, `${NEW_ORIGIN}${LINKS_PREFIX}"`)
+    .replace(/https:\/\/links\.freesurf\.tools\//g, `${NEW_ORIGIN}${LINKS_PREFIX}/`);
+}
+
+function serveDashboardAsset(request: Request, pathname = new URL(request.url).pathname, onNewDomain = false): Response {
+  let assetPath = pathname.replace(/^\//, "");
 
   // SPA fallback: non-file routes get index.html on links subdomain
   if (!assetPath || !assetPath.includes(".")) {
@@ -38,7 +59,7 @@ function serveDashboardAsset(request: Request): Response {
   // assets get a short TTL. The app is served inline from the Worker, so caching
   // it long just hides updates behind stale edge copies.
   const isHtml = assetPath === "index.html" || (asset.type || "").includes("html");
-  return new Response(asset.content, {
+  return new Response(onNewDomain && isHtml ? moveHtmlToLinksFolder(asset.content) : asset.content, {
     status: 200,
     headers: {
       "Content-Type": asset.type || STATIC_MIME[ext] || "application/octet-stream",
@@ -52,6 +73,10 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
     const isLinks = url.hostname.startsWith("links.");
+
+    if (url.hostname === NEW_HOST) {
+      return handleNewDomain(request, env, path);
+    }
 
     // --- API routes (both subdomains) ---
     if (path.startsWith("/api/")) {
@@ -97,13 +122,7 @@ export default {
     // --- Avatar image ---
     const avatarMatch = path.match(/^\/avatar\/([a-z0-9._-]{3,30})$/);
     if (avatarMatch) {
-      const key = `avatars/${avatarMatch[1]}`;
-      const obj = await env.AVATARS.get(key);
-      if (!obj) return notFound();
-      const headers = new Headers();
-      headers.set("Content-Type", obj.httpMetadata?.contentType || "image/jpeg");
-      headers.set("Cache-Control", "public, max-age=3600");
-      return new Response(obj.body, { headers });
+      return serveAvatar(env, avatarMatch[1]);
     }
 
     // --- Public profile page ---
@@ -117,20 +136,7 @@ export default {
         return notFound();
       }
 
-      const profile = await getProfile(env, username);
-      if (!profile) return notFound();
-
-      // Track page view
-      trackView(env.ANALYTICS, username).catch(() => {});
-
-      const html = renderProfilePage(profile);
-      return new Response(html, {
-        status: 200,
-        headers: {
-          "Content-Type": "text/html;charset=UTF-8",
-          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
-        },
-      });
+      return serveProfile(env, username);
     }
 
     // --- Root / landing — FreeSurf hub page ---
@@ -144,6 +150,70 @@ export default {
     return notFound();
   },
 };
+
+async function serveAvatar(env: Env, username: string): Promise<Response> {
+  const obj = await env.AVATARS.get(`avatars/${username}`);
+  if (!obj) return notFound();
+  const headers = new Headers();
+  headers.set("Content-Type", obj.httpMetadata?.contentType || "image/jpeg");
+  headers.set("Cache-Control", "public, max-age=3600");
+  return new Response(obj.body, { headers });
+}
+
+async function serveProfile(env: Env, username: string, site?: ProfilePageSite): Promise<Response> {
+  const profile = await getProfile(env, username);
+  if (!profile) return notFound();
+
+  // Track page view
+  trackView(env.ANALYTICS, username).catch(() => {});
+
+  const html = renderProfilePage(profile, site);
+  return new Response(html, {
+    status: 200,
+    headers: {
+      "Content-Type": "text/html;charset=UTF-8",
+      "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+    },
+  });
+}
+
+// ---- free.surf ----
+// The main site (freesurf-hire) owns everything else on free.surf; this worker
+// only sees /links, /links/* and /@*.
+async function handleNewDomain(request: Request, env: Env, path: string): Promise<Response> {
+  if (path === LINKS_PREFIX + "/") {
+    return Response.redirect(`${NEW_ORIGIN}${LINKS_PREFIX}${new URL(request.url).search}`, 301);
+  }
+
+  if (path === LINKS_PREFIX || path.startsWith(LINKS_PREFIX + "/")) {
+    const inner = path.slice(LINKS_PREFIX.length) || "/";
+
+    if (inner.startsWith("/api/")) return handleApi(request, env, inner);
+
+    const avatarMatch = inner.match(/^\/avatar\/([a-z0-9._-]{3,30})$/);
+    if (avatarMatch) return serveAvatar(env, avatarMatch[1]);
+
+    const legalMatch = inner.match(/^\/(?:pages\/)?(privacy|terms|eula)(?:\.html)?\/?$/);
+    if (legalMatch) return Response.redirect(`${NEW_ORIGIN}/${legalMatch[1]}`, 301);
+
+    // The tool has no sitemap or robots.txt of its own; free.surf/sitemap.xml lists it.
+    if (inner === "/robots.txt" || inner === "/sitemap.xml") return notFound();
+
+    if (inner === "/support" || inner === "/support.html") {
+      return serveDashboardAsset(request, "/pages/support.html", true);
+    }
+    return serveDashboardAsset(request, inner, true);
+  }
+
+  // /@username and /@username/links
+  const profileMatch = path.match(/^\/@([a-z0-9._-]{3,30})(?:\/links)?$/);
+  if (profileMatch && request.method === "GET" && !RESERVED_SLUGS.has(profileMatch[1])) {
+    const username = profileMatch[1];
+    return serveProfile(env, username, { ...NEW_SITE, canonical: `${NEW_ORIGIN}/@${username}` });
+  }
+
+  return notFound();
+}
 
 // ---- API handler ----
 

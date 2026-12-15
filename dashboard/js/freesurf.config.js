@@ -7,7 +7,11 @@ const ROOT_DOMAIN = "freesurf.tools";
 
 const config = {
   ROOT_DOMAIN,
-  COOKIE_DOMAIN: `.${ROOT_DOMAIN}`,
+  // A browser only accepts a cookie for the domain the page is on.
+  COOKIE_DOMAIN:
+    typeof location !== "undefined" && /(^|\.)free\.surf$/.test(location.hostname)
+      ? ".free.surf"
+      : `.${ROOT_DOMAIN}`,
   BRAND_NAME: "FreeSurf",
   BRAND_TAGLINE: "Free tools for freelancers & small businesses",
   URLS: {

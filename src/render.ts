@@ -29,7 +29,27 @@ const THEMES: Record<string, { bg: string; card: string; text: string; accent: s
   "neon":          { bg: "#0a0a0f", card: "#12121a", text: "#e2e2f0", accent: "#06b6d4", link: "#12121a" },
 };
 
-export function renderProfilePage(profile: Profile): string {
+/**
+ * Where the page is served. On free.surf the worker owns /@name and /links/*,
+ * so avatars and click tracking go through /links. On the old domain the
+ * defaults keep the page exactly as it was.
+ */
+export interface ProfilePageSite {
+  origin: string;      // e.g. https://free.surf
+  assetBase: string;   // prefix for /avatar and /api: "" or "/links"
+  canonical?: string;  // full URL of this profile, when it should be indexed here
+  linksHome: string;   // where the "Join" button goes
+  siteHome: string;    // main site, for Privacy / More from FreeSurf
+}
+
+const OLD_SITE: ProfilePageSite = {
+  origin: FREESURF.URLS.home,
+  assetBase: "",
+  linksHome: FREESURF.URLS.links,
+  siteHome: FREESURF.URLS.home,
+};
+
+export function renderProfilePage(profile: Profile, site: ProfilePageSite = OLD_SITE): string {
   const t = THEMES[profile.theme] ?? THEMES["minimal-light"];
 
   // Migrate legacy socialLinks into links array if present
@@ -70,7 +90,8 @@ export function renderProfilePage(profile: Profile): string {
   <meta name="description" content="${escapeHtml(profile.bio || profile.displayName + " on FreeSurf Links")}">
   <meta property="og:title" content="${escapeHtml(profile.username)} | FreeSurf">
   <meta property="og:description" content="${escapeHtml(profile.bio || profile.displayName)}">
-  ${profile.avatarUrl ? `<meta property="og:image" content="${FREESURF.URLS.home}/avatar/${escapeHtml(profile.username)}">` : ""}
+  ${site.canonical ? `<link rel="canonical" href="${escapeHtml(site.canonical)}">` : ""}
+  ${profile.avatarUrl ? `<meta property="og:image" content="${site.origin}${site.assetBase}/avatar/${escapeHtml(profile.username)}">` : ""}
   <meta property="og:type" content="website">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -188,7 +209,7 @@ export function renderProfilePage(profile: Profile): string {
       </button>
     </div>
     <div class="container">
-      ${profile.avatarUrl ? `<img src="/avatar/${escapeHtml(profile.username)}" alt="${escapeHtml(profile.displayName)}" class="avatar">` : ""}
+      ${profile.avatarUrl ? `<img src="${site.assetBase}/avatar/${escapeHtml(profile.username)}" alt="${escapeHtml(profile.displayName)}" class="avatar">` : ""}
       <h1>${escapeHtml(profile.displayName)}</h1>
       <p class="at-username">@${escapeHtml(profile.username)}</p>
       ${socialsHtml ? `<div class="socials-hdr">${socialsHtml}</div>` : ""}
@@ -196,13 +217,13 @@ export function renderProfilePage(profile: Profile): string {
       <div class="links">
         ${linksHtml}
       </div>
-      <a href="${FREESURF.URLS.links}" class="join-btn">Join @${escapeHtml(profile.username)} on FreeSurf</a>
+      <a href="${site.linksHome}" class="join-btn">Join @${escapeHtml(profile.username)} on FreeSurf</a>
       <p class="footer">
-        <a href="${FREESURF.URLS.home}/privacy">Privacy</a>
+        <a href="${site.siteHome}/privacy">Privacy</a>
         <span style="opacity:0.25;margin:0 0.4rem;">&middot;</span>
         <a href="https://feedfree.tech" target="_blank" rel="noopener">Feedfree Digest</a>
         <span style="opacity:0.25;margin:0 0.4rem;">&middot;</span>
-        <a href="${FREESURF.URLS.home}">More from FreeSurf</a>
+        <a href="${site.siteHome}">More from FreeSurf</a>
       </p>
     </div>
   </div>
@@ -225,7 +246,7 @@ export function renderProfilePage(profile: Profile): string {
       a.addEventListener('click', function() {
         var idx = a.getAttribute('data-idx');
         if (navigator.sendBeacon) {
-          navigator.sendBeacon('/api/event', JSON.stringify({
+          navigator.sendBeacon('${site.assetBase}/api/event', JSON.stringify({
             username: '${profile.username}',
             linkIndex: parseInt(idx, 10),
             timestamp: new Date().toISOString()
