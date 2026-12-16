@@ -310,11 +310,11 @@ a:hover { color: var(--accent-hover); }
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Free Link-in-Bio Page — No Fees, No Lock-in | FreeSurf's Link-in-Bio</title>
-  <link rel="canonical" href="https://links.freesurf.tools/" />
+  <link rel="canonical" href="https://free.surf/links" />
   <meta name="description" content="Create your link-in-bio page for free. No monthly fees, no lock-in, open source. One link for all your content — ready in seconds.">
   <meta property="og:title" content="Free Link-in-Bio Page — No Fees, No Lock-in | FreeSurf's Link-in-Bio">
   <meta property="og:description" content="Create your link-in-bio page for free. No monthly fees, no lock-in, open source.">
-  <meta property="og:url" content="https://links.freesurf.tools/">
+  <meta property="og:url" content="https://free.surf/links">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Free Link-in-Bio Page — No Fees, No Lock-in | FreeSurf's Link-in-Bio">
@@ -499,7 +499,7 @@ function renderLanding() {
       <footer class="freesurf-footer">
         <div class="freesurf-footer-inner">
           <div class="freesurf-footer-brand">
-            <a href="https://freesurf.tools" class="freesurf-footer-logo">FreeSurf</a>
+            <a href="https://free.surf" class="freesurf-footer-logo">FreeSurf</a>
             <p class="freesurf-footer-tagline">Free tools for freelancers & small businesses. No commissions, no lock-in, open source.</p>
           </div>
           <div class="freesurf-footer-links">
@@ -509,21 +509,21 @@ function renderLanding() {
             </div>
             <div class="freesurf-footer-col">
               <span class="freesurf-footer-heading">Free tools</span>
-              <a href="https://invoices.freesurf.tools">Invoices</a>
-              <a href="https://links.freesurf.tools">Links</a>
-              <a href="https://post.freesurf.tools">Post</a>
-              <a href="https://transcribe.freesurf.tools">Meeting Transcriber</a>
-              <a href="https://calories.freesurf.tools">Calorie Tracker</a>
+              <a href="https://free.surf/invoices">Invoices</a>
+              <a href="https://free.surf/links">Links</a>
+              <a href="https://free.surf/post">Post</a>
+              <a href="https://free.surf/transcriber">Meeting Transcriber</a>
+              <a href="https://free.surf/reader">Natural Voice Reader</a>
             </div>
             <div class="freesurf-footer-col">
               <span class="freesurf-footer-heading">Platform</span>
-              <a href="https://freesurf.tools">Home</a>
+              <a href="https://free.surf">Home</a>
               <a href="https://github.com/freesurf-ecosystem">GitHub</a>
             </div>
             <div class="freesurf-footer-col">
               <span class="freesurf-footer-heading">Legal</span>
-              <a href="https://freesurf.tools/privacy">Privacy</a>
-              <a href="https://freesurf.tools/terms">Terms</a>
+              <a href="https://free.surf/privacy">Privacy</a>
+              <a href="https://free.surf/terms">Terms</a>
               <a href="mailto:hello@freesurf.tools">Contact</a>
             </div>
           </div>
@@ -820,7 +820,7 @@ function renderEditor() {
       <footer class="freesurf-footer">
         <div class="freesurf-footer-inner">
           <div class="freesurf-footer-brand">
-            <a href="https://freesurf.tools" class="freesurf-footer-logo">FreeSurf</a>
+            <a href="https://free.surf" class="freesurf-footer-logo">FreeSurf</a>
             <p class="freesurf-footer-tagline">Free tools for freelancers & small businesses. No commissions, no lock-in, open source.</p>
           </div>
           <div class="freesurf-footer-links">
@@ -830,21 +830,21 @@ function renderEditor() {
             </div>
             <div class="freesurf-footer-col">
               <span class="freesurf-footer-heading">Free tools</span>
-              <a href="https://invoices.freesurf.tools">Invoices</a>
-              <a href="https://links.freesurf.tools">Links</a>
-              <a href="https://post.freesurf.tools">Post</a>
-              <a href="https://transcribe.freesurf.tools">Meeting Transcriber</a>
-              <a href="https://calories.freesurf.tools">Calorie Tracker</a>
+              <a href="https://free.surf/invoices">Invoices</a>
+              <a href="https://free.surf/links">Links</a>
+              <a href="https://free.surf/post">Post</a>
+              <a href="https://free.surf/transcriber">Meeting Transcriber</a>
+              <a href="https://free.surf/reader">Natural Voice Reader</a>
             </div>
             <div class="freesurf-footer-col">
               <span class="freesurf-footer-heading">Platform</span>
-              <a href="https://freesurf.tools">Home</a>
+              <a href="https://free.surf">Home</a>
               <a href="https://github.com/freesurf-ecosystem">GitHub</a>
             </div>
             <div class="freesurf-footer-col">
               <span class="freesurf-footer-heading">Legal</span>
-              <a href="https://freesurf.tools/privacy">Privacy</a>
-              <a href="https://freesurf.tools/terms">Terms</a>
+              <a href="https://free.surf/privacy">Privacy</a>
+              <a href="https://free.surf/terms">Terms</a>
               <a href="mailto:hello@freesurf.tools">Contact</a>
             </div>
           </div>
@@ -1679,9 +1679,9 @@ export default config;
       <div class="app-launcher">
         <button class="app-launcher-btn" id="app-launcher-btn" aria-label="FreeSurf tools" title="FreeSurf tools">⋮⋮⋮</button>
         <div class="app-dropdown" id="app-dropdown">
-          <a href="https://invoices.freesurf.tools"><span class="app-icon">🧾</span>Invoices</a>
-          <a href="https://links.freesurf.tools"><span class="app-icon">🔗</span>Links</a>
-          <a href="https://post.freesurf.tools"><span class="app-icon">📢</span>Post</a>
+          <a href="https://free.surf/invoices"><span class="app-icon">🧾</span>Invoices</a>
+          <a href="https://free.surf/links"><span class="app-icon">🔗</span>Links</a>
+          <a href="https://free.surf/post"><span class="app-icon">📢</span>Post</a>
           <a href="https://github.com/freesurf-ecosystem"><span class="app-icon">💻</span>GitHub</a>
         </div>
       </div>
@@ -1705,8 +1705,8 @@ export default config;
     <footer>
       &copy; <span id="year"></span> FreeSurf &middot;
       <a href="/">Home</a> &middot;
-      <a href="https://freesurf.tools/privacy">Privacy</a> &middot;
-      <a href="https://freesurf.tools/terms">Terms</a>
+      <a href="https://free.surf/privacy">Privacy</a> &middot;
+      <a href="https://free.surf/terms">Terms</a>
     </footer>
   </div>
 
@@ -1727,28 +1727,7 @@ export default config;
 Allow: /
 Disallow: /api/
 
-Sitemap: https://links.freesurf.tools/sitemap.xml
 `,
     type: "text/plain;charset=utf-8",
-  },
-  "sitemap.xml": {
-    content: `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
-  <!-- Public profile pages are dynamic (/:username) — not listed individually here.
-       Submit this sitemap for the dashboard and any static landing pages. -->
-
-  <!-- Dashboard (user-facing app at links.freesurf.tools) -->
-  <url>
-    <loc>https://links.freesurf.tools/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
-  </url>
-
-  <!-- Public profile pages (dynamic — not listed individually here; freesurf.tools
-       itself is covered by the apex freesurf.tools/sitemap.xml). -->
-</urlset>
-`,
-    type: "application/xml",
   }
 };

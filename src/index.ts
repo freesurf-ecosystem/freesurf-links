@@ -88,7 +88,7 @@ export default {
     // former /pages/*.html paths) there.
     const legalMatch = path.match(/^\/(?:pages\/)?(privacy|terms|eula)(?:\.html)?\/?$/);
     if (legalMatch) {
-      return Response.redirect(`https://freesurf.tools/${legalMatch[1]}`, 301);
+      return Response.redirect(`https://free.surf/${legalMatch[1]}`, 301);
     }
 
     // --- links.freesurf.tools: Dashboard SPA ---

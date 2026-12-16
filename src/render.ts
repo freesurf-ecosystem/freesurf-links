@@ -45,8 +45,9 @@ export interface ProfilePageSite {
 const OLD_SITE: ProfilePageSite = {
   origin: FREESURF.URLS.home,
   assetBase: "",
-  linksHome: FREESURF.URLS.links,
-  siteHome: FREESURF.URLS.home,
+  // The Join button goes to the new home even on old addresses.
+  linksHome: "https://free.surf/links",
+  siteHome: "https://free.surf",
 };
 
 export function renderProfilePage(profile: Profile, site: ProfilePageSite = OLD_SITE): string {
